@@ -1,0 +1,22 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.bbl
+*.blg
+
+# R artifacts
+.Rhistory
+.RData
+.Rproj.user/
+rsconnect/
+
+# Working files
+.claude/
+drafts/
+references/
+JSDSE_norms_analysis.md
+Target Journals.txt
+higher_order_moments_v2.R
+higher_order_moments_sequential.do

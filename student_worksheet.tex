@@ -1,0 +1,179 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{hyperref}
+
+\setlength{\parindent}{0pt}
+\singlespacing
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{Higher-Order Moments and Hiring Outcomes}}\\[4pt]
+{\large Student Worksheet}
+\end{center}
+
+\vspace{6pt}
+
+\begin{tabular}{@{}ll}
+\textbf{Name:} \rule{3in}{0.4pt} & \textbf{Date:} \rule{1.5in}{0.4pt}
+\end{tabular}
+
+\medskip
+\hrule
+\medskip
+
+\textbf{Setup.} Two groups (A and B) each have mean ability $\mu = 100$. They differ only in higher-order moments (variance, skewness, or kurtosis). Firms hire using one of two mechanisms:
+
+\begin{itemize}[nosep]
+  \item \textbf{Threshold hiring:} everyone scoring above a fixed cutoff $c$ is hired.
+  \item \textbf{Tournament hiring:} the firm keeps the top 10 applicants from a large pool.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Part 1: Warm-Up / Predictions}
+\textit{Answer these before looking at any results. There are no wrong answers here---the point is to record your intuition so you can compare it with the data later.}
+
+\begin{enumerate}[label=\arabic*.]
+\item Two groups have the same mean but Group~A has higher variance. Under \textbf{threshold} hiring with a cutoff well above the mean, which group do you expect to have a larger share of hires? Why?
+
+\vspace{1.1in}
+
+\item Same setup, but now the firm uses \textbf{tournament} hiring (top~10 from 500 applicants, 250 per group). Does your answer change? Why or why not?
+
+\vspace{1.1in}
+
+\item Suppose Group~B has negative skewness (a longer left tail) while Group~A is symmetric. Both have the same mean and variance. Which group do you expect to fare better under threshold hiring with a high cutoff?
+
+\vspace{1in}
+
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Part 2: Threshold Hiring with Excel}
+
+\textit{Use Excel's} \texttt{NORM.DIST()} \textit{function. Recall:} \texttt{1 - NORM.DIST(c, $\mu$, $\sigma$, TRUE)} \textit{gives the probability of exceeding cutoff~$c$.}
+
+\begin{enumerate}[label=\arabic*.,resume]
+
+\item \textbf{Variance case.} Group~A: $\mu=100$, $\sigma^2=125$ ($\sigma\approx11.18$). Group~B: $\mu=100$, $\sigma^2=100$ ($\sigma=10$). The hiring cutoff is $c=120$.
+
+\begin{enumerate}[label=(\alph*)]
+\item Compute $P(\text{score}>120)$ for each group.
+
+\vspace{0.6in}
+
+\item If 250 people apply from each group, how many from each group are expected to be hired?
+
+\vspace{0.6in}
+
+\item What share of total hires comes from Group~A?
+
+\vspace{0.6in}
+\end{enumerate}
+
+\item Repeat the calculation from Question~4 with cutoff $c=110$ (closer to the mean). How does bringing the cutoff closer to the mean change Group~A's share of hires?
+
+\vspace{0.9in}
+
+\item Now try cutoff $c=130$. What happens to Group~A's share as the cutoff moves further above the mean?
+
+\vspace{0.9in}
+
+\item \textbf{Lower-variance advantage.} At what cutoff $c$ do both groups have the same exceedance probability? (\textit{Hint}: think about where the two normal densities cross above the mean.)
+
+\vspace{0.9in}
+
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Part 3: Tournament Hiring with the Shiny App}
+
+\textit{Open the companion Shiny app. Set the applicant pool to 500 (250 per group) and tournament size to 10. Use the sliders to answer the questions below.}
+
+\begin{enumerate}[label=\arabic*.,resume]
+
+\item Set both groups to $\mu=100$, $\sigma^2=100$, skewness~$=0$, kurtosis~$=3$. Run the simulation several times. Is Group~A's share of the top~10 always exactly 50\%? Why or why not?
+
+\vspace{0.9in}
+
+\item Now increase Group~A's variance to 125 (Group~B stays at 100). Run the simulation 5 times and record Group~A's share of the top~10 each time.
+
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c}
+\toprule
+Run & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+Group~A share (\%) & \hspace{0.5in} & \hspace{0.5in} & \hspace{0.5in} & \hspace{0.5in} & \hspace{0.5in} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.1in}
+Average across five runs: \rule{1in}{0.4pt}
+
+\item \textbf{Target search.} Keeping Group~B's variance at 100, find (approximately) the Group~A variance that gives Group~A about \textbf{90\%} of the top-10 positions on average. \\ Group~A variance $\approx$ \rule{1in}{0.4pt}
+
+\vspace{0.5in}
+
+\item Set both variances back to 100. Now give Group~B a skewness of $-0.5$ (Group~A skewness~$=0$). How does negative skewness for Group~B affect its share of tournament hires?
+
+\vspace{0.9in}
+
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Part 4: Lower-Tail Exercises}
+
+\textit{Flip the question: instead of ``who gets the top jobs,'' ask ``who falls below a cutoff''---e.g., qualification for remedial programs, falling below a poverty line, or academic probation.}
+
+\begin{enumerate}[label=\arabic*.,resume]
+
+\item Using the same variance parameters as Question~4 ($\sigma^2_A=125$, $\sigma^2_B=100$), compute $P(\text{score}<80)$ for each group. Which group is more likely to fall below this lower cutoff?
+
+\vspace{0.9in}
+
+\item A group that is over-represented in the \textit{upper} tail is also over-represented in the \textit{lower} tail. Explain in one or two sentences why this is true for a symmetric distribution with higher variance.
+
+\vspace{0.9in}
+
+\item Suppose a policy-maker observes that Group~A is over-represented both among top earners and among those in poverty. A colleague claims this must be due to different mean abilities. Using what you have learned, offer an alternative explanation.
+
+\vspace{0.9in}
+
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Part 5: Discussion and Reflection}
+
+\begin{enumerate}[label=\arabic*.,resume]
+
+\item Give a real-world example of a threshold hiring mechanism and a tournament hiring mechanism. For each, explain why it fits that category.
+
+\vspace{1in}
+
+\item Under threshold hiring, differences in variance only matter when the cutoff is far from the mean. Why might this insight matter for policy debates about group representation in selective programs?
+
+\vspace{1in}
+
+\item A firm switches from threshold hiring ($c=120$) to tournament hiring (top~10 of 500). Based on your earlier calculations, would you expect Group~A's over-representation to increase, decrease, or stay about the same? Explain your reasoning.
+
+\vspace{1in}
+
+\item The paper argues that \textit{identical means} can produce \textit{unequal outcomes} solely through differences in higher-order moments. In two or three sentences, explain why this matters for interpreting observed disparities in hiring, education, or income.
+
+\vspace{1in}
+
+\end{enumerate}
+
+\end{document}

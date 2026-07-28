@@ -1,0 +1,372 @@
+\documentclass[12pt]{article}
+
+% --- Packages ---
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[export]{adjustbox}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{listings}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    xleftmargin=1em,
+    xrightmargin=1em
+}
+
+\doublespacing
+
+\title{Illustrating the Importance of Higher-Order Moments}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Higher-order moments, such as variance, skewness, and kurtosis, play critical roles across many fields, yet they receive scant attention in most statistics courses. We offer a simple, classroom-ready illustration of how small differences in higher-order moments can produce large differences in outcomes. Two groups whose productivity distributions share the same mean but differ in a single higher-order moment are subjected to two hiring mechanisms: threshold hiring and tournament hiring. The results are striking. Even tiny differences in variance, skewness, or kurtosis generate substantial employment gaps, and tournament hiring amplifies these gaps by a factor of 2 to 13. The exercise is simple enough for undergraduate students to implement, modify, and explore on their own. A companion Shiny web application allows students to adjust distributional parameters interactively and see the consequences immediately, with no software installation required.
+\end{abstract}
+
+\noindent\textbf{Keywords:} higher-order moments; skewness; kurtosis; Monte Carlo simulation; statistics pedagogy; classroom exercise
+
+
+\section{Introduction}
+
+Most statistics courses devote extensive attention to the mean and some attention to the variance. Skewness and kurtosis, if mentioned at all, are definitions to be memorized, possibly derived once or twice, and promptly forgotten. This is a missed opportunity. Higher-order moments are not mathematical curiosities. They can be hugely important across a wide range of fields.
+
+In finance, \citet{cont2001} cataloged eleven ``stylized facts'' of asset returns, including heavy tails, negative skewness, and excess kurtosis. These distributional properties are central to how assets are priced: \citet{kraus1976} showed that investors price systematic skewness; \citet{jondeau2003} found that skewness and kurtosis are persistent, co-move across international markets, and must be modeled explicitly to avoid misspecified risk models. At the macroeconomic level, \citet{barro2006,barro2009} showed that rare disasters generate pronounced negative skewness and excess kurtosis in GDP growth. Ignoring these tail events means ignoring the very features that drive the equity premium, the risk-free rate puzzle, and the welfare cost of macroeconomic risk.
+
+In psychometrics, a parallel literature examines how distributional shape affects group representation at the extremes. \citet{feingold1992} documented that groups can differ substantially in variability even when their means are similar, and introduced variance ratios as an effect size. \citet{hedges1995} showed that even small variance differences---ratios of 1.03 to 1.25---can produce large disparities in the fraction of individuals above high thresholds. \citet{nowell1998} found that these variance differences and tail-proportion ratios remained essentially unchanged over three decades, even as mean differences narrowed. \citet{lubinski1990} emphasized that the relationship between ability and performance is nonlinear at the upper tail---precisely where higher-order moments exert their greatest influence. \citet{spelke2005} noted that group ratios at the tails have changed substantially over time and across countries, suggesting that distributional properties are shaped by context, not fixed. The common thread: focusing on means alone is insufficient and potentially misleading.
+
+On the statistical side, \citet{azzalini1985} introduced the skew-normal distribution, which nests the normal as a special case while allowing continuous variation in skewness. We use it in our simulations. \citet{vale1983} developed methods for simulating multivariate non-normal data with specified moments, now a standard tool in Monte Carlo studies.
+
+Despite all this, statistics pedagogy has been slow to adapt. \citet{cobb2015} argued that the undergraduate statistics curriculum needs to be rebuilt from the ground up: flatten prerequisites, seek depth over formalism, embrace computation, exploit context, and teach through research. We contribute to that agenda. Rather than presenting skewness and kurtosis as abstract definitions, we embed them in a concrete decision problem---hiring---where students can see, compute, and discuss their practical importance.
+
+We do not advocate for any particular theory or take a position on any empirical debate. We offer a classroom exercise, deployable via a Shiny app or an R script, that illustrates how small differences in higher-order moments can have outsized consequences. The example is drawn from a stylized labor market, but the lesson is general. When outcomes depend on the tails of distributions, distributional shape matters enormously.
+
+
+\section{Why Dispersion Matters More Than You Think}
+\label{sec:dispersion}
+
+Consider two groups---call them Group~A and Group~B---whose members differ in variance but not in the mean of some productivity-relevant characteristic. If Group~A's distribution is more spread out, Group~A will be over-represented at both extremes. But if you're trying to hire the best employees, the extreme tail of the distribution is the part that matters. 
+
+Employment depends on many factors: skills, experience, education, confidence, diligence, even social networks. Groups can differ across these variables in different ways---in their averages or in their dispersion. But this logic extends beyond means and variances. Even differences in skewness or kurtosis can generate employment differences.
+
+It pays to devote class time to discussing group differences. From the hiring firm's perspective, it does not matter whether differences between groups are innate or the product of social forces. Firms take their applicants as they are. Students readily generate mechanisms that widen or narrow a group's distribution: a norm rewarding conformity compresses dispersion; a process that advances high performers and pushes out low performers stretches it. The argument does not depend on which group is which, or on why the distributions differ.
+
+This exercise also exposes a common reasoning error. Students think proportionally. But proportionality fails when the underlying mechanism is nonlinear. The normal distribution is not a line. It is a bell-shaped curve. So intuitions about proportional representation are almost guaranteed to fail. That is a lesson worth learning.
+
+The questions we want students to wrestle with: Can moments other than the variance affect employment outcomes? (Yes.) Can they have large effects? (Yes.) Does the selection mechanism matter? (Enormously.)
+
+
+\section{The Setup: Variance, Skewness, and Kurtosis}
+\label{sec:distributions}
+
+Students have a hard enough time with variance. Higher-order moments are even more nebulous, and usually forgotten quickly. But they can be quite important. Small differences in moments can have outsized effects, especially under tournament hiring.
+
+We keep the exercise general. We use convenient distributional parameters rather than mimicking any particular real-world groups. All distributions have a mean of 100. We explore differences in three moments:
+
+\begin{itemize}
+    \item \textbf{Variance:} Group~A has variance 125 and Group~B has variance 100 (a variance ratio of 1.25).
+    \item \textbf{Skewness:} Group~A has skewness 0 and Group~B has skewness $-0.5$. Both have variance 100. We use the skew-normal distribution \citep{azzalini1985}. The skew-normal with skewness $-0.5$ has kurtosis of approximately 3.35 rather than exactly 3; this is inherent to the distribution family and has a negligible effect on the results.
+    \item \textbf{Kurtosis:} Group~A has kurtosis 3.2 and Group~B has kurtosis 3.0 (the normal value). Both have variance 100 and skewness 0. We use a scaled Student-$t$ distribution for the higher-kurtosis group.
+\end{itemize}
+
+
+We compare two hiring mechanisms. In \emph{threshold hiring}, everyone who exceeds a qualification threshold gets the job. This is satisficing: meet the bar, you are in. In \emph{tournament hiring}, a fixed number of positions go to the most qualified applicants. This is optimizing: the firm wants the best, not just the good enough. The choice of mechanism turns out to matter a great deal.
+
+
+\section{What Happens When Only the Qualified Get Hired?}
+\label{sec:threshold}
+
+Threshold hiring rests on an implicit assumption: anyone who is qualified gets the job. To keep things simple, presume that once you have the job, it is yours. No one compares you to later applicants.
+
+Suppose everyone with ability at least two standard deviations above the mean qualifies for an executive position. We compare the areas under the two distributions to the right of the threshold.
+
+With a variance ratio of 1.25 (Group~A: 125, Group~B: 100), the two bell curves in Figure~\ref{fig:variance} look quite similar. The threshold is an ability of 120. Only 2.3\% of Group~B and 3.7\% of Group~A exceed it---a gap of barely one percentage point. In Excel:
+
+\begin{lstlisting}
+3.7% = 1 - NORM.DIST(120, 100, SQRT(125), 1)    (Group A)
+2.3% = 1 - NORM.DIST(120, 100, SQRT(100), 1)    (Group B)
+\end{lstlisting}
+
+But the employment proportions are more dramatic. Of those who exceed the threshold, 62\% come from Group~A and 38\% from Group~B:
+\begin{align*}
+0.62 &= 3.7 / (3.7 + 2.3) \quad \text{(Group~A share)} \\
+0.38 &= 2.3 / (3.7 + 2.3) \quad \text{(Group~B share)}
+\end{align*}
+A tiny eligibility gap becomes a substantial employment gap. Proportionality is a poor guide.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{graphs/fig1_threshold_variance.pdf}
+    \caption{Two distributions with the same mean (100) but different variances (Group~A: 125, Group~B: 100). The vertical line marks the hiring threshold at 120.}
+    \label{fig:variance}
+\end{figure}
+
+There is no built-in Excel or Stata formula for the skew-normal or heavy-tailed distributions, but it is straightforward to simulate from them. This gives the instructor a natural opportunity to discuss the Law of Large Numbers. Simulation code is provided in the accompanying repository.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{graphs/fig2_threshold_skewness.pdf}
+    \caption{Same mean and variance, different skewness (Group~A: 0, Group~B: $-0.5$). Negative skewness compresses the right tail---exactly the tail that matters for high-threshold hiring.}
+    \label{fig:skewness}
+\end{figure}
+
+Figure~\ref{fig:skewness} shows the skewness case. The two distributions have identical means and variances. Negative skewness compresses the right tail---exactly the tail that matters for high-threshold hiring.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{graphs/fig3_threshold_kurtosis.pdf}
+    \caption{Identical means, variances, and skewness, but different kurtosis (Group~A: 3.2, Group~B: 3.0). Higher kurtosis means heavier tails.}
+    \label{fig:kurtosis}
+\end{figure}
+
+Figure~\ref{fig:kurtosis} shows the kurtosis case. Higher kurtosis means heavier tails and less probability in the shoulders. Under threshold hiring, this produces almost no effect.
+
+
+\subsection{Threshold Results}
+
+\begin{table}[H]
+    \centering
+    \caption{Employment Shares Under Threshold Hiring}
+    \label{tab:threshold}
+    \begin{tabular}{lcc cc cc}
+        \toprule
+        & \multicolumn{2}{c}{Parameter Values} & \multicolumn{2}{c}{Threshold = 120} & \multicolumn{2}{c}{Threshold = 130} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+        Moment & Group~A & Group~B & Pct~A & Pct~B & Pct~A & Pct~B \\
+        \midrule
+        Variance  & 125 & 100    & 0.62 & 0.38 & 0.73 & 0.27 \\
+        Skewness  & 0   & $-0.5$ & 0.71 & 0.29 & 0.95 & 0.05 \\
+        Kurtosis  & 3.2 & 3.0    & 0.51 & 0.49 & 0.60 & 0.40 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:threshold} tells two stories at once. First, read down a column: at any given threshold, skewness produces the largest gap, variance a moderate one, and kurtosis the smallest. But the key lesson is that \emph{all three effects grow as the threshold rises}. Second, read across a row: the higher the threshold, the more dramatic the gap. The farther into the tail you go, the more distributional shape matters. This is a direct consequence of the nonlinearity of the normal distribution, and it is exactly the kind of result that surprises students who think proportionally. 
+
+Why does kurtosis matter so little at moderate thresholds? A kurtosis difference of 0.2 shifts only a tiny amount of probability from the shoulders to the tails. At 120, the change is negligible. At 130, it starts to bite. But tournament hiring will change this story dramatically.
+
+
+\section{What Happens When Only the Best Survive?}
+\label{sec:tournament}
+
+Why hire at random from a qualified pool? Why not hire the best? This is a different institutional detail, and it changes everything.
+
+Suppose a firm retains the 10 best people it can find. Each period, it considers a new applicant. If the applicant is better than any current employee, the weakest employee is replaced. We are no longer comparing areas under curves. We are comparing extreme values---the distribution of the top-10 order statistics.
+
+This is a crucial shift. The distribution of ability is open-ended. As more candidates are considered, the firm's threshold keeps rising. The limiting distribution of employment under tournament hiring converges to all positions being held by one group, even if employment starts out equal.
+
+This is an idealization, of course. Real ability distributions are not perfectly normal and applicant pools are finite. But the qualitative point, that tournament hiring dramatically amplifies small distributional differences, holds well before the extreme limit is reached.
+
+We simulate a firm with 10 employees. Each period, one person from each group applies. If either is better than any current employee, they replace the weakest. We run 6,000 rounds and replicate 5,000 times.
+
+
+\subsection{A Modeling Shortcut}
+
+This process sounds complicated to code. But there is a much simpler approach.
+
+If we care only about the final composition---not the intermediate dynamics---we can generate all 6,000 Group-A draws and all 6,000 Group-B draws, pool them, and take the top 10. The sequential process and the pooling shortcut produce the same final result. This shortcut is easy to implement and is well within reach of undergraduate students. Code is provided in the accompanying repository.
+
+The better students see this shortcut on their own. That moment of insight---realizing that careful modeling of every intermediate step is unnecessary---is itself a valuable lesson in statistical thinking.
+
+
+\subsection{Tournament Results}
+
+\begin{table}[H]
+    \centering
+    \caption{Employment Shares Under Tournament Hiring}
+    \label{tab:tournament}
+    \begin{tabular}{lcc cc}
+        \toprule
+        & \multicolumn{2}{c}{Parameter Values} & \multicolumn{2}{c}{Employment Shares} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        Moment & Group~A & Group~B & Pct~A & Pct~B \\
+        \midrule
+        Variance  & 125 & 100    & 0.77 & 0.23 \\
+        Skewness  & 0   & $-0.5$ & 0.94 & 0.06 \\
+        Kurtosis  & 3.2 & 3.0    & 0.62 & 0.38 \\
+        \bottomrule
+    \end{tabular}
+    \medskip
+
+    {\footnotesize\textit{Note:} 5,000 MC replications of 6,000 rounds each.}
+\end{table}
+
+The results are striking (Table~\ref{tab:tournament}). With variance differences alone, Group~A holds 77\% of positions. With skewness differences, Group~A dominates at 94\%. With kurtosis differences, Group~A holds 62\%.
+
+Compare these with the threshold results at 120 in Table~\ref{tab:threshold}. For variance, the Group~A share goes from 62\% to 77\%. For skewness, from 71\% to 94\%. For kurtosis, the shift is the most dramatic: from 51\%---barely distinguishable from parity---to 62\% under tournament hiring. A moment that most students have never heard of produces a large employment gap under the right selection mechanism.
+
+
+\section{Why Kurtosis Is the Surprise}
+\label{sec:kurtosis_explanation}
+
+This result deserves explanation. Under threshold hiring, we compare exceedance probabilities at a fixed point. A kurtosis difference of 0.2 barely moves those probabilities. Under tournament hiring, we select the maximum from a large sample. The distribution of the sample maximum depends on tail thickness---which is exactly what kurtosis measures \citep{decarlo1997}. A heavier-tailed distribution produces more extreme draws. In a tournament, extreme draws win. The heavier-tailed group has a structural advantage that compounds over many draws.
+
+Kurtosis is irrelevant for thresholds but powerful for tournaments. That contrast is the pedagogical centerpiece of the exercise.
+
+
+%\section{Dynamics and Detailed Results}
+%\label{sec:dynamics}
+%
+%The pooling shortcut skips directly to the end. We lose the dynamics. To recover them, we run the simulation for different numbers of rounds (50, 100, 500, 1,000, 3,000, 6,000) and track how employment evolves.
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.85\textwidth]{graphs/fig4_dynamics.pdf}
+%    \caption{Average percentage of Group-B employees over time under tournament hiring. All three lines start near 50\% and decline. The skewness line drops fastest.}
+%    \label{fig:dynamics}
+%\end{figure}
+%
+%Figure~\ref{fig:dynamics} shows the trajectories. All start near 50\%. Skewness drops fastest---after just a few hundred rounds, Group~B is nearly eliminated. Variance and kurtosis decline more gradually, but the direction is clear. The detailed distributions across replications reinforce the point: with skewness differences, 58\% of replications end with zero Group-B employment; with variance differences, more than half of replications have Group~B at 20--30\%; with kurtosis differences, nearly 45\% of replications have Group~B at 30\% or less. Students can explore these distributions interactively using the companion Shiny application.
+
+
+\section{Classroom Implementation}
+\label{sec:classroom}
+
+We are piloting this exercise in an undergraduate Introduction to Statistics course. The exercise fits naturally into units on probability distributions, and could also work in an Introduction to Mathematical Statistics course where students encounter moment-generating functions. The implementation proceeds in stages.
+
+\paragraph{Stage 1: Prediction.} Before showing any results, ask the class: ``If two groups have the same average ability but one group has 20\% higher variance, what fraction of top positions would you expect each group to hold?'' Students nearly always predict something close to 50/50. Record these predictions. They will be wrong, and that is the point.
+
+\paragraph{Stage 2: Threshold hiring in Excel.} Students open a spreadsheet and compute the exceedance probabilities themselves using \texttt{NORM.DIST()}. They see the 62/38 split emerge from a tiny difference in the tails. This can be done live in under five minutes. The gap between their prediction and the actual result is the first ``aha'' moment.
+
+\paragraph{Stage 3: Introducing higher-order moments.} Ask: ``We just saw that variance matters. Are there \emph{other} distributional properties that could have a similar effect?'' This motivates a brief introduction to skewness and kurtosis---not as formulas to memorize, but as features of distributions that change the shape of the tails. There is no closed-form solution for the skew-normal case, so we turn to simulation.
+
+\paragraph{Stage 4: Running the simulation.} The instructor runs the simulation script once. Students see the threshold and tournament results side by side. The kurtosis result---irrelevant for thresholds, consequential for tournaments---is the second surprise. The script runs in under a minute.
+
+\paragraph{Stage 5: Student exploration.} To make exploration accessible we provide a companion Shiny web application (Figure~\ref{fig:shiny}). Students open the app in a browser, with no software installation required. They select a hiring mechanism (threshold or tournament), choose which moment to vary, and drag sliders to set parameter values for each group. The app displays the two distributions in real time and, at the click of a button, runs the simulation and shows the results: a bar chart of the Group~A/B employment split and, for tournament hiring, a histogram of outcomes across replications. A toggle switches between upper-tail selection (who gets hired) and lower-tail selection (who falls below a cutoff).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.49\textwidth,valign=t]{graphs/fig5_shiny_app.jpg}
+    \hfill
+    \includegraphics[width=0.49\textwidth,valign=t]{graphs/fig6_shiny_app.jpg}
+    \caption{The companion Shiny application. Left: threshold hiring with variances of 100 and 115 and a selection threshold of 130 produces a 66/34 split. Right: tournament hiring with kurtosis values of 4.3 and 5.3 produces a 61/39 split. Students adjust sliders and immediately see how moment differences translate into employment gaps.}
+    \label{fig:shiny}
+\end{figure}
+
+Whether using the Shiny app or the R script directly, we pose challenge questions:
+\begin{itemize}
+    \item \emph{Upper-tail questions:} How large must the variance ratio be so that 90\% of a ten-person corporate board comes from a single group under tournament hiring? What skewness difference would it take?
+    \item \emph{Lower-tail questions:} Reverse the exercise. Instead of asking who gets \emph{hired}, ask who falls \emph{below} a threshold---who gets placed in remedial programs, or who drops below the poverty line. Do the same moment differences matter? Is the effect symmetric?
+    \item \emph{Mechanism questions:} For a given set of distributional parameters, how different are the outcomes under threshold versus tournament hiring? When does the mechanism matter most?
+\end{itemize}
+By tweaking parameter values and comparing results, students develop intuition for how distributional shape interacts with selection mechanisms. The lower-tail version is especially valuable: it reframes the exercise away from elite selection and toward disadvantage, making the same statistical point in a different social context.
+
+\paragraph{Stage 6: Discussion.} What real-world processes look like threshold hiring? (Licensing exams, college admissions with a minimum GPA.) What looks like tournament hiring? (Partner tracks at law firms, academic tenure, qualifying for the Olympics qualifying, winning a Nobel prize.) Why does the mechanism matter so much? Students discover that the answer lies in how selection interacts with distributional tails---a lesson that applies far beyond the hiring context.
+
+The entire exercise takes one to two class periods. The first session covers Stages 1--4 (prediction, Excel, introduction to moments, instructor demo). The second covers Stages 5--6 (student exploration, discussion). It can be compressed into a single session if students receive the script in advance.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Skewness and kurtosis are not mathematical trivialities to be memorized and forgotten. They can have large, consequential effects on real-world outcomes, and those effects depend critically on the selection mechanism. Tournament hiring amplifies moment differences by a factor of 2 to 13 relative to threshold hiring, with kurtosis showing the most dramatic shift: invisible under one mechanism, powerful under the other.
+
+The exercise described here gives students a concrete way to see this. They make predictions, discover they are wrong, and then explore why. They learn that proportional reasoning fails when the mechanism is nonlinear. They learn that distributional shape matters whenever outcomes depend on tails. And they learn that institutional details---how hiring works, not just who applies---can be the dominant force in determining who ends up where.
+
+We encourage instructors to try this exercise and to push it further. Let students choose their own parameter values and see what happens. Flip the exercise from upper tails to lower tails. Ask students to find the moment differences that would reproduce a real-world outcome---and then discuss whether those differences are plausible. The statistical tools are simple. The conversations they generate are not.
+
+
+\bibliographystyle{apalike}
+
+\begin{thebibliography}{99}
+
+\bibitem[Azzalini, 1985]{azzalini1985}
+Azzalini, A. (1985).
+\newblock A class of distributions which includes the normal ones.
+\newblock \emph{Scandinavian Journal of Statistics}, 12(2), 171--178.
+
+\bibitem[Barro, 2006]{barro2006}
+Barro, R.~J. (2006).
+\newblock Rare disasters and asset markets in the twentieth century.
+\newblock \emph{Quarterly Journal of Economics}, 121(3), 823--866.
+
+\bibitem[Barro, 2009]{barro2009}
+Barro, R.~J. (2009).
+\newblock Rare disasters, asset prices, and welfare costs.
+\newblock \emph{American Economic Review}, 99(1), 243--264.
+
+\bibitem[Cobb, 2015]{cobb2015}
+Cobb, G. (2015).
+\newblock Mere renovation is too little too late: We need to rethink our undergraduate curriculum from the ground up.
+\newblock \emph{The American Statistician}, 69(4), 266--282.
+
+\bibitem[Cont, 2001]{cont2001}
+Cont, R. (2001).
+\newblock Empirical properties of asset returns: Stylized facts and statistical issues.
+\newblock \emph{Quantitative Finance}, 1(2), 223--236.
+
+\bibitem[DeCarlo, 1997]{decarlo1997}
+DeCarlo, L.~T. (1997).
+\newblock On the meaning and use of kurtosis.
+\newblock \emph{Psychological Methods}, 2(3), 292--307.
+
+\bibitem[Feingold, 1992]{feingold1992}
+Feingold, A. (1992).
+\newblock Sex differences in variability in intellectual abilities: A new look at an old controversy.
+\newblock \emph{Review of Educational Research}, 62(1), 61--84.
+
+\bibitem[Harvey and Siddique, 2000]{harvey2000}
+Harvey, C.~R., \& Siddique, A. (2000).
+\newblock Conditional skewness in asset pricing tests.
+\newblock \emph{The Journal of Finance}, 55(3), 1263--1295.
+
+\bibitem[Hedges and Nowell, 1995]{hedges1995}
+Hedges, L.~V., \& Nowell, A. (1995).
+\newblock Sex differences in mental test scores, variability, and numbers of high-scoring individuals.
+\newblock \emph{Science}, 269(5220), 41--45.
+
+\bibitem[Jondeau and Rockinger, 2003]{jondeau2003}
+Jondeau, E., \& Rockinger, M. (2003).
+\newblock Conditional volatility, skewness, and kurtosis: Existence, persistence, and comovements.
+\newblock \emph{Journal of Economic Dynamics and Control}, 27, 1699--1737.
+
+\bibitem[Kraus and Litzenberger, 1976]{kraus1976}
+Kraus, A., \& Litzenberger, R.~H. (1976).
+\newblock Skewness preference and the valuation of risk assets.
+\newblock \emph{The Journal of Finance}, 31(4), 1085--1100.
+
+\bibitem[Lubinski and Humphreys, 1990]{lubinski1990}
+Lubinski, D., \& Humphreys, L.~G. (1990).
+\newblock A broadly based analysis of mathematical giftedness.
+\newblock \emph{Intelligence}, 14, 327--355.
+
+\bibitem[Mandelbrot, 1963]{mandelbrot1963}
+Mandelbrot, B. (1963).
+\newblock The variation of certain speculative prices.
+\newblock \emph{The Journal of Business}, 36(4), 394--419.
+
+\bibitem[Nowell and Hedges, 1998]{nowell1998}
+Nowell, A., \& Hedges, L.~V. (1998).
+\newblock Trends in gender differences in academic achievement from 1960 to 1994: An analysis of differences in mean, variance, and extreme scores.
+\newblock \emph{Sex Roles}, 39(1/2), 21--42.
+
+\bibitem[Spelke, 2005]{spelke2005}
+Spelke, E.~S. (2005).
+\newblock Sex differences in intrinsic aptitude for mathematics and science? A critical review.
+\newblock \emph{American Psychologist}, 60(9), 950--958.
+
+\bibitem[Vale and Maurelli, 1983]{vale1983}
+Vale, C.~D., \& Maurelli, V.~A. (1983).
+\newblock Simulating multivariate nonnormal distributions.
+\newblock \emph{Psychometrika}, 48(3), 465--471.
+
+\end{thebibliography}
+
+\end{document}
