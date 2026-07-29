@@ -41,7 +41,7 @@
 Higher-order moments, such as variance, skewness, and kurtosis, play critical roles across many fields, yet they receive scant attention in most statistics courses. We offer a simple, classroom-ready illustration of how small differences in higher-order moments can produce large differences in outcomes. Two groups whose productivity distributions share the same mean but differ in a single higher-order moment are subjected to two hiring mechanisms: threshold hiring and tournament hiring. The results are striking. Even tiny differences in variance, skewness, or kurtosis generate substantial employment gaps, and tournament hiring amplifies these gaps by a factor of 2 to 13. The exercise is simple enough for undergraduate students to implement, modify, and explore on their own. A companion Shiny web application allows students to adjust distributional parameters interactively and see the consequences immediately, with no software installation required.
 \end{abstract}
 
-\noindent\textbf{Keywords:} higher-order moments; skewness; kurtosis; Monte Carlo simulation; statistics pedagogy; classroom exercise
+\noindent\textbf{Keywords:} variance; skewness; kurtosis; Monte Carlo simulation; statistics pedagogy; classroom exercise
 
 
 \section{Introduction}
@@ -50,11 +50,15 @@ Most statistics courses devote extensive attention to the mean and some attentio
 
 In finance, \citet{cont2001} cataloged eleven ``stylized facts'' of asset returns, including heavy tails, negative skewness, and excess kurtosis. These distributional properties are central to how assets are priced: \citet{kraus1976} showed that investors price systematic skewness; \citet{jondeau2003} found that skewness and kurtosis are persistent, co-move across international markets, and must be modeled explicitly to avoid misspecified risk models. At the macroeconomic level, \citet{barro2006,barro2009} showed that rare disasters generate pronounced negative skewness and excess kurtosis in GDP growth. Ignoring these tail events means ignoring the very features that drive the equity premium, the risk-free rate puzzle, and the welfare cost of macroeconomic risk.
 
-In psychometrics, a parallel literature examines how distributional shape affects group representation at the extremes. \citet{feingold1992} documented that groups can differ substantially in variability even when their means are similar, and introduced variance ratios as an effect size. \citet{hedges1995} showed that even small variance differences---ratios of 1.03 to 1.25---can produce large disparities in the fraction of individuals above high thresholds. \citet{nowell1998} found that these variance differences and tail-proportion ratios remained essentially unchanged over three decades, even as mean differences narrowed. \citet{lubinski1990} emphasized that the relationship between ability and performance is nonlinear at the upper tail---precisely where higher-order moments exert their greatest influence. \citet{spelke2005} noted that group ratios at the tails have changed substantially over time and across countries, suggesting that distributional properties are shaped by context, not fixed. The common thread: focusing on means alone is insufficient and potentially misleading.
+In psychometrics, a parallel literature examines how distributional shape affects group representation at the extremes. \citet{feingold1992} documented that groups can differ substantially in variability even when their means are similar, and introduced variance ratios as an effect size. \citet{hedges1995} showed that even small variance differences---ratios of 1.03 to 1.25---can produce large disparities in the fraction of individuals above high thresholds.
+%\citet{nowell1998} found that these variance differences and tail-proportion ratios remained essentially unchanged over three decades, even as mean differences narrowed.
+\citet{lubinski1990} emphasized that the relationship between ability and performance is nonlinear at the upper tail---precisely where higher-order moments exert their greatest influence.
+%\citet{spelke2005} noted that group ratios at the tails have changed substantially over time and across countries, suggesting that distributional properties are shaped by context, not fixed.
+The common thread: focusing on means alone is insufficient and potentially misleading.
 
-On the statistical side, \citet{azzalini1985} introduced the skew-normal distribution, which nests the normal as a special case while allowing continuous variation in skewness. We use it in our simulations. \citet{vale1983} developed methods for simulating multivariate non-normal data with specified moments, now a standard tool in Monte Carlo studies.
+On the statistical side, the skew-normal distribution \citep{azzalini1985} nests the normal as a special case while allowing continuous variation in skewness. We use it in our simulations. Methods for simulating multivariate non-normal data with specified moments \citep{vale1983} are now a standard tool in Monte Carlo studies.
 
-Despite all this, statistics pedagogy has been slow to adapt. \citet{cobb2015} argued that the undergraduate statistics curriculum needs to be rebuilt from the ground up: flatten prerequisites, seek depth over formalism, embrace computation, exploit context, and teach through research. We contribute to that agenda. Rather than presenting skewness and kurtosis as abstract definitions, we embed them in a concrete decision problem---hiring---where students can see, compute, and discuss their practical importance.
+Despite all this, statistics pedagogy has been slow to adapt. \citet{cobb2015} argued that the undergraduate statistics curriculum needs to be rebuilt from the ground up: flatten prerequisites, embrace computation, exploit context, and teach through research. We contribute to that agenda. Rather than presenting skewness and kurtosis as abstract definitions, we embed them in a concrete decision problem---hiring---where students can see, compute, and discuss their practical importance.
 
 We do not advocate for any particular theory or take a position on any empirical debate. We offer a classroom exercise, deployable via a Shiny app or an R script, that illustrates how small differences in higher-order moments can have outsized consequences. The example is drawn from a stylized labor market, but the lesson is general. When outcomes depend on the tails of distributions, distributional shape matters enormously.
 
@@ -239,7 +243,7 @@ Kurtosis is irrelevant for thresholds but powerful for tournaments. That contras
 \section{Classroom Implementation}
 \label{sec:classroom}
 
-We are piloting this exercise in an undergraduate Introduction to Statistics course. The exercise fits naturally into units on probability distributions, and could also work in an Introduction to Mathematical Statistics course where students encounter moment-generating functions. The implementation proceeds in stages.
+We are piloting this exercise in an undergraduate Data Analysis course. The exercise fits naturally into units on probability distributions, and could also work in an Introduction to Mathematical Statistics course where students encounter moment-generating functions. The implementation proceeds in stages.
 
 \paragraph{Stage 1: Prediction.} Before showing any results, ask the class: ``If two groups have the same average ability but one group has 20\% higher variance, what fraction of top positions would you expect each group to hold?'' Students nearly always predict something close to 50/50. Record these predictions. They will be wrong, and that is the point.
 
@@ -281,6 +285,23 @@ Skewness and kurtosis are not mathematical trivialities to be memorized and forg
 The exercise described here gives students a concrete way to see this. They make predictions, discover they are wrong, and then explore why. They learn that proportional reasoning fails when the mechanism is nonlinear. They learn that distributional shape matters whenever outcomes depend on tails. And they learn that institutional details---how hiring works, not just who applies---can be the dominant force in determining who ends up where.
 
 We encourage instructors to try this exercise and to push it further. Let students choose their own parameter values and see what happens. Flip the exercise from upper tails to lower tails. Ask students to find the moment differences that would reproduce a real-world outcome---and then discuss whether those differences are plausible. The statistical tools are simple. The conversations they generate are not.
+
+
+\section*{Funding}
+
+No funding was obtained for this work.
+
+\section*{Disclosure Statement}
+
+The authors report there are no competing interests to declare.
+
+\section*{Declaration of Generative AI Use}
+
+Generative AI (Claude, Anthropic) was used to assist with drafting, editing, and coding during the preparation of this manuscript. All content was reviewed, verified, and revised by the authors, who take full responsibility for the final work.
+
+\section*{Data Availability Statement}
+
+This paper uses no empirical data. All results are generated by simulation. The simulation code (R and Stata), figure-generation scripts, and a student worksheet are available at \url{https://github.com/jlevendi/higher-order-moments}. A permanent archive is deposited at \url{https://doi.org/10.17605/OSF.IO/TSZAK}. A companion Shiny application is hosted at \url{https://johndlevendis.shinyapps.io/higher-order-moments/}.
 
 
 \bibliographystyle{apalike}
